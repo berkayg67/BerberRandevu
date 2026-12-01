@@ -14,6 +14,8 @@ import {
 } from "@/server/booking/service";
 import type { Db } from "@/server/db/types";
 import { getPublicShop, getShopBySlug } from "@/server/shops/service";
+import { listReviewableByPhone, submitReview } from "@/server/reviews/service";
+import { listMyAppointments } from "@/server/booking/mine";
 
 export type ApiResult = { status: number; body: unknown };
 
@@ -26,6 +28,7 @@ const STATUS: Record<BookingErrorCode, number> = {
   SLOT_TAKEN: 409,
   ALREADY_CANCELLED: 409,
   TOO_LATE: 409,
+  ALREADY_REVIEWED: 409,
 };
 
 function ok(body: unknown, status = 200): ApiResult {
@@ -150,8 +153,19 @@ export function lookup(db: Db, slug: string, json: unknown, now = new Date()) {
   return run(async () => {
     const body = z.object({ phone }).parse(json);
     const shop = await getShopBySlug(db, slug);
-    const rows = await listUpcomingByPhone(db, { shopId: shop.id, phone: body.phone }, now);
-    return ok({ appointments: rows.map((r) => present(r, shop.timezone)) });
+    const [rows, reviewable] = await Promise.all([
+      listUpcomingByPhone(db, { shopId: shop.id, phone: body.phone }, now),
+      listReviewableByPhone(db, { shopId: shop.id, phone: body.phone }, now),
+    ]);
+    return ok({
+      appointments: rows.map((r) => present(r, shop.timezone)),
+      reviewable: reviewable.map((r) => ({
+        id: r.id,
+        date: utcToZoned(r.startsAt, shop.timezone).date,
+        serviceName: r.serviceName,
+        staffName: r.staffName,
+      })),
+    });
   });
 }
 
@@ -169,5 +183,34 @@ export function cancel(db: Db, slug: string, appointmentId: string, json: unknow
     );
     const notice = result.messages.find((m) => m.kind === "cancel_customer");
     return ok({ cancelled: true, whatsappPreview: notice?.body ?? null });
+  });
+}
+
+/* POST /api/shops/[slug]/reviews  { appointmentId, phone, rating, comment } */
+export function postReview(db: Db, slug: string, json: unknown, now = new Date()) {
+  return run(async () => {
+    const body = z
+      .object({
+        appointmentId: id,
+        phone,
+        rating: z.number({ error: "Puan gerekli." }).int().min(1).max(5),
+        comment: z.string().max(500, { error: "Yorum en fazla 500 karakter olabilir." }).default(""),
+      })
+      .parse(json);
+    const shop = await getShopBySlug(db, slug);
+    await submitReview(
+      db,
+      { shopId: shop.id, appointmentId: body.appointmentId, phone: body.phone, rating: body.rating, comment: body.comment },
+      now,
+    );
+    return ok({ reviewed: true }, 201);
+  });
+}
+
+/* POST /api/my-appointments  { phone }: ana sayfadaki "Randevularım", tüm dükkânlar */
+export function myAppointments(db: Db, json: unknown, now = new Date()) {
+  return run(async () => {
+    const body = z.object({ phone }).parse(json);
+    return ok(await listMyAppointments(db, body.phone, now));
   });
 }

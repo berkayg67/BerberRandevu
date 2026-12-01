@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { formatPrice } from "@/lib/domain/money";
 import { normalizePhone } from "@/lib/domain/phone";
 import type { PublicShop } from "@/server/shops/service";
-import { api, loadCustomer, saveCustomer, type Appointment } from "./api";
+import { api, loadCustomer, saveCustomer, type Appointment, type Reviewable } from "./api";
+import { ReviewForm } from "./ReviewForm";
 import styles from "./booking.module.css";
 import { dayLabel } from "./format";
 
@@ -14,6 +15,8 @@ export function MyAppointments({ shop }: { shop: PublicShop }) {
   const [initialPhone] = useState(() => loadCustomer().phone);
   const [phone, setPhone] = useState(initialPhone);
   const [list, setList] = useState<Appointment[] | null>(null);
+  const [reviewable, setReviewable] = useState<Reviewable[]>([]);
+  const [rateOpen, setRateOpen] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [armed, setArmed] = useState<string | null>(null);
@@ -26,7 +29,11 @@ export function MyAppointments({ shop }: { shop: PublicShop }) {
     const ctrl = { cancelled: false };
     api
       .lookup(shop.slug, initialPhone)
-      .then((r) => !ctrl.cancelled && setList(r.appointments))
+      .then((r) => {
+        if (ctrl.cancelled) return;
+        setList(r.appointments);
+        setReviewable(r.reviewable);
+      })
       .catch(() => {});
     return () => {
       ctrl.cancelled = true;
@@ -45,6 +52,7 @@ export function MyAppointments({ shop }: { shop: PublicShop }) {
     try {
       const r = await api.lookup(shop.slug, value);
       setList(r.appointments);
+      setReviewable(r.reviewable);
       const saved = loadCustomer();
       saveCustomer({ name: saved.name, phone: value });
     } catch (e) {
@@ -104,7 +112,41 @@ export function MyAppointments({ shop }: { shop: PublicShop }) {
 
       {notice && <p className={styles.notice}>{notice}</p>}
 
-      {list && list.length === 0 && !notice && (
+      {reviewable.length > 0 && (
+        <div className="group" style={{ marginTop: 8 }}>
+          {reviewable.map((r) => (
+            <div key={r.id} className={styles.apptRow} style={{ display: "block" }}>
+              <div className={styles.apptWhen}>Nasıldı? {r.serviceName}</div>
+              <div className={styles.apptMeta}>
+                {dayLabel(r.date, shop.today, shop.timezone)}, usta {r.staffName}
+              </div>
+              {rateOpen === r.id ? (
+                <ReviewForm
+                  slug={shop.slug}
+                  appointmentId={r.id}
+                  phone={phone}
+                  onDone={() => {
+                    setReviewable((l) => l.filter((x) => x.id !== r.id));
+                    setRateOpen(null);
+                    setNotice("Puanınız kaydedildi, teşekkürler.");
+                  }}
+                />
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-quiet"
+                  style={{ marginTop: 8, minHeight: 40 }}
+                  onClick={() => setRateOpen(r.id)}
+                >
+                  Puan ver
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {list && list.length === 0 && !notice && reviewable.length === 0 && (
         <div className="empty" style={{ marginTop: 8 }}>
           Bu numaraya ait aktif randevu yok.
         </div>

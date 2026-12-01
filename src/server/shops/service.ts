@@ -2,6 +2,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { addDays, todayIn, toHHMM, toMinutes } from "@/lib/domain/time";
 import { services, shopPhotos, shopSlugRedirects, shops, staff, workingHours } from "@/server/db/schema";
 import { closedDatesBetween } from "./closures";
+import { getShopRating, getStaffRatings, listShopReviews } from "@/server/reviews/service";
 import type { Db } from "@/server/db/types";
 import { BookingError } from "@/server/booking/errors";
 
@@ -29,7 +30,7 @@ export async function getPublicShop(db: Db, slug: string, now: Date = new Date()
   const today = todayIn(shop.timezone, now);
   const lastBookableDay = addDays(today, shop.bookAheadDays - 1);
 
-  const [hours, staffRows, serviceRows, photos, portraits, closed] = await Promise.all([
+  const [hours, staffRows, serviceRows, photos, portraits, closed, rating, staffRatings, recentReviews] = await Promise.all([
     db
       .select({ weekday: workingHours.weekday, opens: workingHours.opens, closes: workingHours.closes })
       .from(workingHours)
@@ -60,6 +61,9 @@ export async function getPublicShop(db: Db, slug: string, now: Date = new Date()
       .from(shopPhotos)
       .where(and(eq(shopPhotos.shopId, shop.id), inArray(shopPhotos.kind, ["logo", "staff"]))),
     closedDatesBetween(db, shop.id, today, lastBookableDay),
+    getShopRating(db, shop.id),
+    getStaffRatings(db, shop.id),
+    listShopReviews(db, shop.id, 6),
   ]);
 
   const hhmm = (t: string) => toHHMM(toMinutes(t));
@@ -68,7 +72,9 @@ export async function getPublicShop(db: Db, slug: string, now: Date = new Date()
     id: shop.id,
     slug: shop.slug,
     name: shop.name,
+    city: shop.city,
     district: shop.district,
+    neighborhood: shop.neighborhood,
     address: shop.address,
     phone: shop.phone,
     description: shop.description,
@@ -81,7 +87,14 @@ export async function getPublicShop(db: Db, slug: string, now: Date = new Date()
     closedDates: [...closed].sort(),
     lunch: shop.breakStart && shop.breakEnd ? { start: hhmm(shop.breakStart), end: hhmm(shop.breakEnd) } : null,
     hours: hours.map((h) => ({ weekday: h.weekday, opens: hhmm(h.opens), closes: hhmm(h.closes) })),
-    staff: staffRows.map((m) => ({ ...m, photoId: portraits.find((p) => p.kind === "staff" && p.staffId === m.id)?.id ?? null })),
+    rating: { average: rating.average, count: rating.count },
+    reviews: recentReviews,
+    staff: staffRows.map((m) => ({
+      ...m,
+      photoId: portraits.find((p) => p.kind === "staff" && p.staffId === m.id)?.id ?? null,
+      rating: staffRatings.get(m.id)?.average ?? null,
+      reviewCount: staffRatings.get(m.id)?.count ?? 0,
+    })),
     services: serviceRows,
   };
 }

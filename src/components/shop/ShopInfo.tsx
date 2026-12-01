@@ -1,6 +1,7 @@
 import type { PublicShop } from "@/server/shops/service";
 import { formatPrice } from "@/lib/domain/money";
 import { Avatar } from "./Avatar";
+import { RatingBadge, StarRow } from "./Stars";
 import styles from "./ShopInfo.module.css";
 
 const DAYS = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
@@ -48,6 +49,7 @@ export function ShopInfo({ shop }: { shop: PublicShop }) {
               <li key={s.id}>
                 <Avatar name={s.name} photoId={s.photoId} size={56} />
                 <span>{s.name}</span>
+                {s.rating != null && <RatingBadge average={s.rating} count={s.reviewCount} />}
               </li>
             ))}
           </ul>
@@ -67,6 +69,30 @@ export function ShopInfo({ shop }: { shop: PublicShop }) {
           </div>
         </div>
       </section>
+
+      {shop.reviews.length > 0 && (
+        <section className={styles.section} aria-labelledby="h-reviews">
+          <h2 id="h-reviews" className={styles.h2}>
+            Müşteri yorumları
+          </h2>
+          <ul className={styles.reviews}>
+            {shop.reviews.map((r) => (
+              <li key={r.id}>
+                <div className={styles.reviewTop}>
+                  <b>{r.authorName}</b>
+                  <StarRow value={r.rating} />
+                  <time dateTime={r.createdAt}>
+                    {new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric", timeZone: shop.timezone }).format(
+                      new Date(r.createdAt),
+                    )}
+                  </time>
+                </div>
+                {r.comment && <p>{r.comment}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className={styles.section} aria-labelledby="h-hours">
         <h2 id="h-hours" className={styles.h2}>

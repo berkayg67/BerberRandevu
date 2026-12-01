@@ -1,12 +1,15 @@
 "use client";
 
+import { LocationFields } from "@/components/ui/LocationFields";
 import { useActionState } from "react";
 import { createShopAction, updateShopAction, type FormState } from "@/app/admin/actions";
 import styles from "./admin.module.css";
 
 export type ShopFormDefaults = {
   name?: string;
+  city?: string;
   district?: string;
+  neighborhood?: string;
   address?: string;
   phone?: string;
   notifyPhone?: string;
@@ -45,7 +48,7 @@ export function ShopForm(props: Props) {
     <form action={action} className={styles.card} noValidate>
       <div className={styles.formGrid}>
         {field("name", "Dükkân adı", { full: true })}
-        {field("district", "Semt")}
+        <LocationFields id="f" city={state.values?.city ?? d.city} district={state.values?.district ?? d.district} neighborhood={state.values?.neighborhood ?? d.neighborhood} />
         {field("phone", "Dükkân telefonu", { hint: "müşteriler görür", inputMode: "tel" })}
         {field("address", "Açık adres", { full: true })}
         {field("notifyPhone", "Bildirim numarası", { hint: "yeni randevular WhatsApp'tan buraya gelir", inputMode: "tel" })}

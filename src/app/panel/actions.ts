@@ -57,11 +57,13 @@ export type SignupState = { error?: string; done?: boolean; values?: Record<stri
 
 export async function signupAction(_prev: SignupState, fd: FormData): Promise<SignupState> {
   const values: Record<string, string> = {};
-  for (const k of ["shopName", "district", "address", "ownerName", "phone", "email"]) values[k] = text(fd, k);
+  for (const k of ["shopName", "city", "district", "neighborhood", "address", "ownerName", "phone", "email"]) values[k] = text(fd, k);
   try {
     await registerShop(getDb(), {
       shopName: values.shopName,
+      city: values.city,
       district: values.district,
+      neighborhood: values.neighborhood,
       address: values.address,
       ownerName: values.ownerName,
       phone: values.phone,
@@ -238,7 +240,9 @@ export async function saveProfileAction(_prev: PanelFormState, fd: FormData): Pr
   return settle(() =>
     saveProfile(getDb(), shopId, {
       name: text(fd, "name"),
+      city: text(fd, "city"),
       district: text(fd, "district"),
+      neighborhood: text(fd, "neighborhood"),
       description: String(fd.get("description") ?? ""),
     }),
   );

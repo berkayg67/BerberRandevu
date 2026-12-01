@@ -5,6 +5,7 @@ import { RESERVED_SLUGS, slugify } from "@/lib/domain/slug";
 import { todayIn } from "@/lib/domain/time";
 import { DEFAULT_HOURS, DEFAULT_SERVICES } from "@/server/db/demo-shop";
 import { appointments, payments, services, shopSlugRedirects, shops, staff, workingHours } from "@/server/db/schema";
+import { checkLocation } from "@/lib/domain/location";
 import type { Db } from "@/server/db/types";
 
 const TZ = "Europe/Istanbul";
@@ -114,7 +115,9 @@ export async function getShopForAdmin(db: Db, shopId: string, now: Date = new Da
 
 export type ShopInput = {
   name: string;
+  city?: string;
   district: string;
+  neighborhood?: string;
   address: string;
   phone: string;
   notifyPhone: string;
@@ -124,6 +127,12 @@ export type ShopInput = {
   billingStart: string;
   adminNotes: string | null;
 };
+
+function checkPlace(input: Pick<ShopInput, "city" | "district" | "neighborhood">) {
+  const place = checkLocation(input);
+  if (!place.ok) throw new AdminError(place.error);
+  return place.value;
+}
 
 function checkPhones(input: Pick<ShopInput, "notifyPhone" | "ownerPhone">) {
   const notify = normalizePhone(input.notifyPhone);
@@ -147,6 +156,7 @@ async function uniqueSlug(db: Db, name: string) {
 /** Yeni dükkân açar; varsayılan çalışma saatleri, hizmetler ve bir usta ile birlikte. */
 export async function createShop(db: Db, input: ShopInput) {
   const { notify, owner } = checkPhones(input);
+  const place = checkPlace(input);
   const slug = await uniqueSlug(db, input.name);
   return db.transaction(async (tx) => {
     const [shop] = await tx
@@ -154,7 +164,7 @@ export async function createShop(db: Db, input: ShopInput) {
       .values({
         slug,
         name: input.name,
-        district: input.district,
+        ...place,
         address: input.address,
         phone: input.phone,
         notifyPhone: notify,
@@ -176,11 +186,12 @@ export async function createShop(db: Db, input: ShopInput) {
 
 export async function updateShop(db: Db, shopId: string, input: ShopInput & { active: boolean }) {
   const { notify, owner } = checkPhones(input);
+  const place = checkPlace(input);
   const [shop] = await db
     .update(shops)
     .set({
       name: input.name,
-      district: input.district,
+      ...place,
       address: input.address,
       phone: input.phone,
       notifyPhone: notify,

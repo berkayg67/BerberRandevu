@@ -62,6 +62,7 @@ async function Shop({ params }: { params: Promise<{ slug: string }> }) {
         status={<OpenStatus hours={shop.hours} lunch={shop.lunch} timeZone={shop.timezone} />}
         logoId={shop.logoId}
         staff={shop.staff}
+        rating={shop.rating}
       />
       <div className={styles.column}>
         <CustomerApp shop={shop} />

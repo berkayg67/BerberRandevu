@@ -67,7 +67,10 @@ export const shops = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     slug: text("slug").notNull().unique(),
     name: text("name").notNull(),
+    /** İl, ilçe ve mahalle: ana sayfadaki berber listesinde filtre olarak kullanılır. */
+    city: text("city").notNull().default("İstanbul"),
     district: text("district").notNull(),
+    neighborhood: text("neighborhood").notNull().default(""),
     address: text("address").notNull(),
     phone: text("phone").notNull(),
     /** Dükkâna giden bildirimlerin WhatsApp numarası (5XXXXXXXXX). */
@@ -450,4 +453,28 @@ export const contentReports = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("content_reports_open_idx").on(t.resolvedAt, t.createdAt)],
+).enableRLS();
+
+/** Müşteri puanları: tamamlanmış her randevu için en çok bir değerlendirme. */
+export const reviews = pgTable(
+  "reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    shopId: uuid("shop_id")
+      .notNull()
+      .references(() => shops.id, { onDelete: "cascade" }),
+    appointmentId: uuid("appointment_id")
+      .notNull()
+      .unique()
+      .references(() => appointments.id, { onDelete: "cascade" }),
+    staffId: uuid("staff_id").references(() => staff.id, { onDelete: "set null" }),
+    rating: smallint("rating").notNull(),
+    comment: text("comment").notNull().default(""),
+    /** "Ali V." gibi kısaltılmış ad; tam ad herkese açık gösterilmez. */
+    authorName: text("author_name").notNull(),
+    /** Yönetici uygunsuz yorumu gizleyebilir; puan hesaba katılmaya devam etmez. */
+    hidden: boolean("hidden").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [check("reviews_rating", sql`${t.rating} between 1 and 5`), index("reviews_shop_idx").on(t.shopId, t.createdAt)],
 ).enableRLS();

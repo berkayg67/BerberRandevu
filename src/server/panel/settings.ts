@@ -2,6 +2,7 @@
  * Berberin kendi dükkân ayarları. Dükkân adı ve aylık ücret yönetimdedir;
  * geri kalanını berber değiştirir. Tüm değişiklikler yalnızca yeni randevuları etkiler.
  */
+import { checkLocation } from "@/lib/domain/location";
 import { and, asc, eq, gt, inArray } from "drizzle-orm";
 import { normalizeName } from "@/lib/domain/names";
 import { normalizePhone } from "@/lib/domain/phone";
@@ -28,7 +29,9 @@ export async function getSettings(db: Db, shopId: string) {
   return {
     profile: {
       name: shop!.name,
+      city: shop!.city,
       district: shop!.district,
+      neighborhood: shop!.neighborhood,
       description: shop!.description ?? "",
       slug: shop!.slug,
       approved: Boolean(shop!.approvedAt),
@@ -120,17 +123,17 @@ export const MAX_DESCRIPTION = 300;
 export async function saveProfile(
   db: Db,
   shopId: string,
-  input: { name: string; district: string; description: string },
+  input: { name: string; city: string; district: string; neighborhood: string; description: string },
 ) {
   const name = input.name.trim().replace(/\s+/g, " ");
-  const district = input.district.trim();
   const description = input.description.trim().replace(/\n{3,}/g, "\n\n");
   if (name.length < 2 || name.length > 60) fail("Dükkân adı 2 ile 60 karakter arasında olmalı.");
-  if (district.length < 2 || district.length > 40) fail("İlçeyi yazın.");
+  const place = checkLocation(input);
+  if (!place.ok) fail(place.error);
   if (description.length > MAX_DESCRIPTION) fail(`Tanıtım en fazla ${MAX_DESCRIPTION} karakter olabilir.`);
   await db
     .update(shops)
-    .set({ name, district, description: description || null })
+    .set({ name, ...(place.ok ? place.value : {}), description: description || null })
     .where(eq(shops.id, shopId));
 }
 

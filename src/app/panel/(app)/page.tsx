@@ -7,12 +7,13 @@ import { DayList } from "@/components/panel/DayList";
 import { DayStrip } from "@/components/panel/DayStrip";
 import styles from "@/components/panel/panel.module.css";
 import { formatPrice } from "@/lib/domain/money";
+import { toWhatsAppNumber } from "@/lib/domain/phone";
 import { addDays, isLocalDate, weekdayOf } from "@/lib/domain/time";
 import { requireOwner } from "@/server/auth/current";
 import { getDb } from "@/server/db/client";
 import { getPanelShop, listDayAppointments } from "@/server/panel/service";
 
-export const metadata: Metadata = { title: "Takvim", robots: { index: false } };
+export const metadata: Metadata = { title: "Bugün", robots: { index: false } };
 
 export default function CalendarPage({ searchParams }: PageProps<"/panel">) {
   return (
@@ -35,6 +36,7 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
   // Bir hafta geri, randevu verilen son güne kadar ileri.
   const days = Array.from({ length: 7 + shop.bookAheadDays }, (_, i) => addDays(shop.today, i - 7));
   if (!days.includes(date)) days.push(date);
+  const next = appointments.find((a) => a.status === "active" && !a.noShow && !a.past);
   const full = dayLabel(date, "0000-00-00", shop.timezone); // "20 Kasım Cuma"
   const rel = dayLabel(date, shop.today, shop.timezone);
   const title = rel !== full ? rel : full.split(" ").slice(2).join(" ");
@@ -62,6 +64,24 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
           </Link>
         ))}
       </DayStrip>
+
+      {date === shop.today && next && (
+        <section className={styles.next} aria-label="Sıradaki randevu">
+          <span className={styles.nextLabel}>{next.started ? "Şu an" : "Sıradaki randevu"}</span>
+          <div className={styles.nextMain}>
+            <b className={styles.nextTime}>{next.time}</b>
+            <span className={styles.nextWho}>
+              <b>{next.customerName}</b>
+              <span>
+                {next.serviceName}, {next.staffName}
+              </span>
+            </span>
+          </div>
+          <a className={styles.nextCall} href={`tel:+${toWhatsAppNumber(next.customerPhone)}`}>
+            Ara
+          </a>
+        </section>
+      )}
 
       <div className={styles.stats}>
         <div>

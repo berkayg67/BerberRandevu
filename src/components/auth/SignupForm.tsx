@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { signupAction, type SignupState } from "@/app/panel/actions";
+import { LocationFields } from "@/components/ui/LocationFields";
 import styles from "./auth.module.css";
 
 export function SignupForm() {
@@ -29,10 +30,7 @@ export function SignupForm() {
         <label htmlFor="s-shop">Dükkân adı</label>
         <input id="s-shop" name="shopName" className="input" defaultValue={v.shopName} autoComplete="organization" autoCapitalize="words" required />
       </div>
-      <div className="field">
-        <label htmlFor="s-district">İlçe</label>
-        <input id="s-district" name="district" className="input" defaultValue={v.district} autoCapitalize="words" required />
-      </div>
+      <LocationFields id="s" city={v.city} district={v.district} neighborhood={v.neighborhood} />
       <div className="field">
         <label htmlFor="s-address">Açık adres</label>
         <textarea id="s-address" name="address" className="input" rows={2} defaultValue={v.address} autoComplete="street-address" required />

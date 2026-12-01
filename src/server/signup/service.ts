@@ -12,6 +12,7 @@ import { AccountError, resetOwnerPassword } from "@/server/auth/service";
 import { hashPassword } from "@/server/auth/password";
 import { createShop } from "@/server/admin/service";
 import { passwordResetRequests, shops, users } from "@/server/db/schema";
+import { checkLocation } from "@/lib/domain/location";
 import type { Db } from "@/server/db/types";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -19,7 +20,9 @@ export const MIN_PASSWORD = 8;
 
 export type SignupInput = {
   shopName: string;
+  city?: string;
   district: string;
+  neighborhood?: string;
   address: string;
   ownerName: string;
   phone: string;
@@ -31,14 +34,14 @@ export type SignupInput = {
 /** Kayıt başvurusu. Doğrulama hatasında AccountError fırlatır. */
 export async function registerShop(db: Db, input: SignupInput, now: Date = new Date()) {
   const shopName = input.shopName.trim();
-  const district = input.district.trim();
   const address = input.address.trim();
   const ownerName = input.ownerName.trim();
   const email = input.email.trim().toLowerCase();
   const phone = normalizePhone(input.phone);
 
   if (shopName.length < 2 || shopName.length > 60) throw new AccountError("Dükkân adını yazın.");
-  if (district.length < 2) throw new AccountError("İlçeyi yazın.");
+  const place = checkLocation({ city: input.city, district: input.district, neighborhood: input.neighborhood });
+  if (!place.ok) throw new AccountError(place.error);
   if (address.length < 5) throw new AccountError("Açık adresi yazın.");
   if (ownerName.length < 2) throw new AccountError("Adınızı ve soyadınızı yazın.");
   if (!phone) throw new AccountError("Cep telefonu 05 ile başlayan 11 haneli olmalı.");
@@ -52,7 +55,7 @@ export async function registerShop(db: Db, input: SignupInput, now: Date = new D
   const passwordHash = await hashPassword(input.password);
   const shop = await createShop(db, {
     name: shopName,
-    district,
+    ...place.value,
     address,
     phone: formatPhone(phone),
     notifyPhone: phone,

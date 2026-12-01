@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import styles from "@/components/admin/admin.module.css";
 import { OwnerAccounts } from "@/components/admin/OwnerAccounts";
 import { ShopPhotos } from "@/components/admin/ShopPhotos";
+import { ShopReviews } from "@/components/admin/ShopReviews";
+import { listReviewsForAdmin } from "@/server/reviews/service";
 import { listAllShopPhotos } from "@/server/admin/photos";
 import { PeriodRow } from "@/components/admin/PeriodRow";
 import { ShopForm } from "@/components/admin/ShopForm";
@@ -43,7 +45,11 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   if (!data) notFound();
   const { shop } = data;
   const fee = shop.monthlyFeeKurus;
-  const [owners, photos] = await Promise.all([listOwners(getDb(), shop.id), listAllShopPhotos(getDb(), shop.id)]);
+  const [owners, photos, shopReviews] = await Promise.all([
+    listOwners(getDb(), shop.id),
+    listAllShopPhotos(getDb(), shop.id),
+    listReviewsForAdmin(getDb(), shop.id),
+  ]);
 
   return (
     <>
@@ -118,13 +124,18 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
       <h2 className={styles.h2}>Fotoğraflar</h2>
       <ShopPhotos shopId={shop.id} photos={photos} />
 
+      <h2 className={styles.h2}>Yorumlar</h2>
+      <ShopReviews reviews={shopReviews.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }))} />
+
       <h2 className={styles.h2}>Bilgiler</h2>
       <ShopForm
         mode="edit"
         shopId={shop.id}
         defaults={{
           name: shop.name,
+          city: shop.city,
           district: shop.district,
+          neighborhood: shop.neighborhood,
           address: shop.address,
           phone: shop.phone,
           notifyPhone: formatPhone(shop.notifyPhone),

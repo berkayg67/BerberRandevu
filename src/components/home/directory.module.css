@@ -1,0 +1,319 @@
+/* Ana sayfa: berber listesi. Sakin yüzeyler; tek parlak şey kartlardaki puan ve boş saat. */
+.wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 20px 48px;
+}
+.title {
+  font: 600 clamp(36px, 6vw, 56px) / 1 var(--f-display);
+  letter-spacing: -0.015em;
+  max-width: 14ch;
+}
+.sub {
+  margin-top: 12px;
+  max-width: 48ch;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+/* Sekmeler */
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 24px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+.tab[aria-current="page"] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(20, 26, 46, 0.1);
+}
+.tab:active {
+  transform: scale(0.97);
+}
+
+/* Filtreler */
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 16px 0 20px;
+  transition: opacity 160ms var(--ease-out);
+}
+.filters[data-pending] {
+  opacity: 0.6;
+}
+.field {
+  display: grid;
+  gap: 2px;
+  padding: 8px 14px 6px;
+  border-radius: var(--r-control);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--enamel);
+}
+.field > span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--faint);
+}
+.field select,
+.field input {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  /* 16px'in altı iOS'ta alana dokununca sayfayı yakınlaştırır. */
+  font-size: 16px;
+  outline: none;
+  padding: 0;
+}
+.field select:disabled {
+  color: var(--faint);
+}
+.search {
+  grid-column: 1 / -1;
+}
+
+/* Kartlar */
+.grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.card {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  height: 100%;
+  border-radius: var(--r-group);
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
+  color: inherit;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition:
+    transform 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+.card:active {
+  transform: scale(0.985);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    box-shadow:
+      0 0 0 1px var(--enamel),
+      var(--shadow-lift);
+  }
+  .tab[aria-current="page"]:hover {
+    color: var(--ink);
+  }
+}
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cardName {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.cardName b {
+  font-size: 17px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cardName span {
+  font-size: 14px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cardBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.stack {
+  display: inline-flex;
+}
+.stack > span + span {
+  margin-left: -8px;
+}
+.free {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--r-chip);
+  background: var(--ok-tint);
+  color: var(--ok);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.freeLater,
+.freeNone {
+  background: var(--tile);
+  color: var(--muted);
+}
+
+/* Randevularım */
+.mine {
+  max-width: 560px;
+  margin-top: 24px;
+}
+.mineLead {
+  color: var(--muted);
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+.lookup {
+  display: flex;
+  gap: 8px;
+}
+.notice {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-control);
+  background: var(--ok-tint);
+  color: var(--ok);
+  font-weight: 500;
+  font-size: 15px;
+}
+.subhead {
+  margin: 24px 0 8px;
+  font: 600 22px/1 var(--f-display);
+}
+.mineRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-top: 1px solid var(--line);
+}
+.mineRow:first-child {
+  border-top: 0;
+}
+.mineStack {
+  display: block;
+}
+.mineInfo {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.mineStack .mineInfo {
+  margin-bottom: 8px;
+}
+.mineShop {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+  text-decoration: none;
+}
+.mineInfo b {
+  font: 600 20px/1.15 var(--f-display);
+}
+.mineInfo span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.armed {
+  background: var(--oxblood) !important;
+  border-color: var(--oxblood) !important;
+  color: #fff !important;
+}
+
+/* Berber misin? */
+.barber {
+  border-top: 1px solid var(--line);
+  background: var(--tile);
+}
+.barberInner {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 20px 48px;
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+.barberInner h2 {
+  font: 600 32px/1.05 var(--f-display);
+  max-width: 18ch;
+}
+.barberInner p {
+  max-width: 52ch;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.barberActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (min-width: 600px) {
+  .filters {
+    grid-template-columns: repeat(3, 1fr) 1.4fr;
+  }
+  .search {
+    grid-column: auto;
+  }
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 960px) {
+  .wrap {
+    padding-top: 48px;
+  }
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .tab,
+  .filters {
+    transition: none;
+  }
+}

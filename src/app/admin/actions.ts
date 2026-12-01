@@ -1,5 +1,6 @@
 "use server";
 
+import { setReviewHidden } from "@/server/reviews/service";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -84,7 +85,9 @@ export async function logout() {
 
 const shopSchema = z.object({
   name: z.string().min(2, { error: "Dükkân adını yazın." }).max(80),
-  district: z.string().min(2, { error: "Semti yazın." }).max(40),
+  city: z.string().max(40),
+  district: z.string().min(2, { error: "İlçeyi yazın." }).max(40),
+  neighborhood: z.string().max(40),
   address: z.string().min(5, { error: "Adresi yazın." }).max(200),
   phone: z.string().min(10, { error: "Dükkân telefonunu yazın." }).max(30),
   notifyPhone: z.string().min(10, { error: "WhatsApp bildirim numarasını yazın." }).max(30),
@@ -94,7 +97,9 @@ const shopSchema = z.object({
 function readShop(fd: FormData): ShopInput {
   const base = shopSchema.parse({
     name: text(fd, "name"),
+    city: text(fd, "city"),
     district: text(fd, "district"),
+    neighborhood: text(fd, "neighborhood"),
     address: text(fd, "address"),
     phone: text(fd, "phone"),
     notifyPhone: text(fd, "notifyPhone"),
@@ -251,6 +256,12 @@ export async function dismissResetAction(requestId: string) {
 export async function removeShopPhotoAction(shopId: string, photoId: string) {
   await requireAdmin();
   await removeShopPhoto(getDb(), shopId, photoId);
+  refresh();
+}
+
+export async function setReviewHiddenAction(reviewId: string, hidden: boolean) {
+  await requireAdmin();
+  await setReviewHidden(getDb(), reviewId, hidden);
   refresh();
 }
 

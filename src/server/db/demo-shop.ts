@@ -9,7 +9,9 @@ import type { Db } from "./types";
 export const DEMO_SHOP = {
   slug: "berber-demo",
   name: "Berber Demo",
+  city: "İstanbul",
   district: "Üsküdar",
+  neighborhood: "Altunizade",
   address: "Örnek Mah. Örnek Sk. No:1, Üsküdar / İstanbul",
   phone: "0532 000 00 00",
   notifyPhone: "5320000000",

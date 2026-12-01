@@ -123,3 +123,39 @@
 .prices b {
   font-weight: 600;
 }
+
+/* Yorumlar */
+.reviews {
+  list-style: none;
+  display: grid;
+  gap: 1px;
+  border-radius: var(--r-group);
+  background: var(--line);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.reviews li {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  background: var(--paper);
+}
+.reviewTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.reviewTop b {
+  font-weight: 600;
+}
+.reviewTop time {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--faint);
+}
+.reviews p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+}

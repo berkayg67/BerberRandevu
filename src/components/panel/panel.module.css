@@ -926,3 +926,56 @@
   opacity: 0.7;
   max-width: calc(100% - 32px);
 }
+
+/* Sıradaki randevu */
+.next {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  border-radius: var(--r-card, 16px);
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.nextLabel {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.nextMain {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.nextTime {
+  font: 600 32px/1 var(--f-display);
+  font-variant-numeric: tabular-nums;
+}
+.nextWho {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.nextWho span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.nextCall {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  background: var(--accent, #2447d6);
+  color: #fff;
+  touch-action: manipulation;
+  transition: transform 120ms ease-out;
+}
+.nextCall:active {
+  transform: scale(0.97);
+}

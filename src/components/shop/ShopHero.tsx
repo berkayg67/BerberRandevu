@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Plate } from "@/components/ui/Plate";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Avatar } from "./Avatar";
+import { RatingBadge } from "./Stars";
 import styles from "./ShopHero.module.css";
 
 type ShopHeroProps = {
@@ -13,10 +14,11 @@ type ShopHeroProps = {
   status?: ReactNode;
   logoId?: string | null;
   staff?: { id: string; name: string; photoId: string | null }[];
+  rating?: { average: number | null; count: number };
 };
 
 /** Müşteri sayfasının fayans duvarı: giriş bağlantıları, logo ve usta yüzleri, emaye tabela, durum, adres. */
-export function ShopHero({ district, name, address, status, logoId, staff = [] }: ShopHeroProps) {
+export function ShopHero({ district, name, address, status, logoId, staff = [], rating }: ShopHeroProps) {
   const faces = staff.slice(0, 4);
   return (
     <header className={styles.hero}>
@@ -55,6 +57,11 @@ export function ShopHero({ district, name, address, status, logoId, staff = [] }
       </h1>
       <p className={styles.kicker}>Online randevu</p>
       <div className={styles.facts}>
+        {rating && rating.count > 0 && (
+          <p>
+            <RatingBadge average={rating.average} count={rating.count} />
+          </p>
+        )}
         {status}
         <p className={styles.address}>{address}</p>
       </div>

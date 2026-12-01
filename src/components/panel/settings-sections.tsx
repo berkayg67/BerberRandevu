@@ -1,3 +1,4 @@
+import { LocationFields } from "@/components/ui/LocationFields";
 import {
   saveContactAction,
   saveProfileAction,
@@ -55,10 +56,7 @@ export function ProfileSection({ s }: { s: Settings }) {
             <label htmlFor="p-name">Dükkân adı</label>
             <input id="p-name" name="name" className="input" defaultValue={s.profile.name} autoCapitalize="words" />
           </div>
-          <div className="field">
-            <label htmlFor="p-district">İlçe</label>
-            <input id="p-district" name="district" className="input" defaultValue={s.profile.district} autoCapitalize="words" />
-          </div>
+          <LocationFields id="p" city={s.profile.city} district={s.profile.district} neighborhood={s.profile.neighborhood} />
           <div className="field" style={{ marginBottom: 0 }}>
             <label htmlFor="p-desc">
               Tanıtım <span className="hint">müşteri sayfasında görünür, en fazla {MAX_DESCRIPTION} karakter</span>

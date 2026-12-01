@@ -12,6 +12,21 @@ export type Appointment = {
   priceKurus: number;
 };
 
+/** Gidilmiş, henüz puanlanmamış randevu (dükkân sayfasındaki "Randevularım"). */
+export type Reviewable = { id: string; date: string; serviceName: string; staffName: string };
+
+/** Ana sayfadaki "Randevularım": hangi dükkân olduğu da bilinir. */
+export type MineAppointment = {
+  id: string;
+  shopSlug: string;
+  shopName: string;
+  date: string;
+  time: string;
+  serviceName: string;
+  staffName: string;
+  priceKurus: number;
+};
+
 export class ApiError extends Error {
   constructor(
     public code: string,
@@ -50,8 +65,15 @@ export const api = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+  review: (slug: string, body: { appointmentId: string; phone: string; rating: number; comment: string }) =>
+    call<{ reviewed: true }>(`/api/shops/${slug}/reviews`, { method: "POST", body: JSON.stringify(body) }),
+  mine: (phone: string) =>
+    call<{ upcoming: MineAppointment[]; reviewable: MineAppointment[] }>(`/api/my-appointments`, {
+      method: "POST",
+      body: JSON.stringify({ phone }),
+    }),
   lookup: (slug: string, phone: string) =>
-    call<{ appointments: Appointment[] }>(`/api/shops/${slug}/appointments/lookup`, {
+    call<{ appointments: Appointment[]; reviewable: Reviewable[] }>(`/api/shops/${slug}/appointments/lookup`, {
       method: "POST",
       body: JSON.stringify({ phone }),
     }),

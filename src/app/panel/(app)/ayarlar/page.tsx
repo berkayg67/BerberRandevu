@@ -50,6 +50,15 @@ async function Settings() {
             </svg>
           </Link>
         ))}
+        <Link href="/panel/mesajlar" className={styles.menuItem}>
+          <span className={styles.menuText}>
+            <b>Mesajlar</b>
+            <small>Müşterilere giden bildirimler</small>
+          </span>
+          <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M1 1l6 6-6 6" />
+          </svg>
+        </Link>
       </nav>
     </>
   );

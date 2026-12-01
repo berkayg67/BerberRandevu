@@ -6,6 +6,7 @@ import { normalizePhone } from "@/lib/domain/phone";
 import type { PublicShop } from "@/server/shops/service";
 import { Sheet } from "@/components/ui/Sheet";
 import { Avatar } from "@/components/shop/Avatar";
+import { RatingBadge } from "@/components/shop/Stars";
 import { api, ApiError, loadCustomer, saveCustomer, type Appointment, type Slot } from "./api";
 import styles from "./booking.module.css";
 import { bookableDays, dayLabel, DAYS_SHORT, groupSlots, MONTHS_SHORT } from "./format";
@@ -243,6 +244,11 @@ export function BookingFlow({ shop }: { shop: PublicShop }) {
                     <Avatar name={s.name} photoId={s.photoId} size={44} />
                     <span className={styles.svcMain}>
                       <span className={styles.svcName}>{s.name}</span>
+                      {s.rating != null && (
+                        <span className={styles.svcDur}>
+                          <RatingBadge average={s.rating} count={s.reviewCount} />
+                        </span>
+                      )}
                     </span>
                     <span className={styles.tick}>
                       <CheckIcon />

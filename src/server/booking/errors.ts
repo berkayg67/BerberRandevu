@@ -6,7 +6,8 @@ export type BookingErrorCode =
   | "SLOT_UNAVAILABLE"
   | "SLOT_TAKEN"
   | "ALREADY_CANCELLED"
-  | "TOO_LATE";
+  | "TOO_LATE"
+  | "ALREADY_REVIEWED";
 
 /** Kullanıcıya gösterilebilecek, beklenen randevu hataları. */
 export class BookingError extends Error {
